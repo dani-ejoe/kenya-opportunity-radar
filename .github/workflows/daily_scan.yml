@@ -1,5 +1,7 @@
 name: Opportunity radar scan
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: "0 5 * * 1,3,5"
   workflow_dispatch:
