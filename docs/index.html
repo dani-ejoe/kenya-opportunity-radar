@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101510">
+<title>Kenya Opportunity Radar</title>
+<style>
+:root{color-scheme:dark;--bg:#0d120f;--panel:#151d18;--panel2:#1b261f;--line:#2b3a30;--ink:#f1f5ed;--muted:#a5b2a7;--lime:#c7f36b;--blue:#9dc8ff;--red:#ff9e93}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#1a2b20 0,transparent 42%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline}.wrap{max-width:1180px;margin:auto;padding:28px 20px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:12px}.mark{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--lime);color:#142014;font-size:24px;font-weight:900}.eyebrow{color:var(--lime);font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:800}.title{font-size:clamp(27px,5vw,42px);letter-spacing:-.04em;line-height:1.08;margin:4px 0}.sub{color:var(--muted);margin:5px 0 0}.status{border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:var(--muted);font-size:12px;white-space:nowrap}
+.hero{background:linear-gradient(120deg,#1a291f,#152019 70%);border:1px solid var(--line);border-radius:22px;padding:24px;margin-bottom:18px}.hero h2{margin:0 0 6px;font-size:20px}.hero p{margin:0;color:var(--muted);max-width:720px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 22px}.stat,.filters,.job{background:var(--panel);border:1px solid var(--line);border-radius:16px}.stat{padding:16px}.stat strong{display:block;font-size:27px;letter-spacing:-.04em}.stat span{color:var(--muted);font-size:12px}
+.filters{padding:15px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-bottom:14px}input,select{width:100%;background:#0f1712;border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:11px 12px;font:inherit;min-width:0}input::placeholder{color:#819084}
+.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:13px;margin:14px 2px}
+.jobs{display:grid;gap:12px}.job{padding:17px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px}.job h3{font-size:18px;line-height:1.25;margin:0 0 5px}.company{color:var(--muted);font-size:13px}.meta{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.pill{font-size:11px;padding:4px 8px;border:1px solid var(--line);border-radius:99px;color:#c8d4ca}.pill.good{border-color:#45653d;color:var(--lime)}.pill.warn{border-color:#6b5c32;color:#f2d58a}.pill.bad{border-color:#71433d;color:var(--red)}.detail{color:var(--muted);font-size:13px;margin:7px 0}.evidence{font-size:12px;color:#9eafa2;margin-top:8px;max-width:800px}.score{font-weight:800;color:var(--lime);font-size:19px;text-align:right}.apply{display:inline-block;margin-top:9px;padding:9px 13px;background:var(--lime);color:#142014;border-radius:10px;font-size:13px;font-weight:800}.empty{border:1px dashed var(--line);border-radius:16px;padding:35px;text-align:center;color:var(--muted)}
+footer{margin-top:30px;color:#849287;font-size:12px;text-align:center}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}}
+@media(max-width:480px){.wrap{padding:20px 13px 45px}header{align-items:flex-start;flex-direction:column}.job{grid-template-columns:1fr}.score{text-align:left}.filters{grid-template-columns:1fr}.filters input{grid-column:auto}}
+</style>
+</head>
+<body><main class="wrap">
+<header><div class="brand"><div class="mark">⌁</div><div><div class="eyebrow">Kenya-first job discovery</div><h1 class="title">Opportunity Radar</h1><p class="sub">Find the next door worth opening.</p></div></div><div class="status" id="updated">Loading latest scan…</div></header>
+<section class="hero"><h2>Good opportunities. Less scrolling.</h2><p>Ranked vacancies across teaching, education, youth programmes, AI training, school operations and remote work. Eligibility is an evidence-based signal, not a guarantee. Always verify the original advert before applying.</p></section>
+<section class="stats"><div class="stat"><strong id="total">–</strong><span>Opportunities shown</span></div><div class="stat"><strong id="eligible">–</strong><span>Kenya signal found</span></div><div class="stat"><strong id="remote">–</strong><span>Remote listings</span></div><div class="stat"><strong id="unknown">–</strong><span>Eligibility to verify</span></div></section>
+<section class="filters">
+<input id="q" type="search" placeholder="Search title, company, skills or keywords…">
+<select id="category"><option value="">All priority areas</option><option>teaching & education</option><option>NGO & youth programmes</option><option>AI training & data annotation</option><option>school administration & operations</option><option>remote online jobs</option></select>
+<select id="eligibility"><option value="">All Kenya eligibility</option><option value="eligible">Kenya signal found</option><option value="unknown">Needs checking</option><option value="not_eligible">Restriction detected</option></select>
+<select id="remoteFilter"><option value="">All work arrangements</option><option value="remote">Remote</option><option value="onsite_or_unspecified">On-site / unspecified</option></select>
+</section>
+<div class="toolbar"><span id="count">Preparing listings…</span><select id="sort" style="width:auto"><option value="score">Best match first</option><option value="newest">Newest first</option><option value="deadline">Deadline soonest</option></select></div>
+<section class="jobs" id="jobs"><div class="empty">Fetching the latest opportunities…</div></section>
+<footer>Built with Python and GitHub Actions · Updated on scheduled scans · Check each employer's original advert for current details.</footer>
+</main>
+<script>
+const DATA_URL="data/opportunities.json";let all=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function dateLabel(s){if(!s)return "Not supplied";const d=new Date(s);return Number.isNaN(+d)?esc(s):d.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});}
+function card(j){const e=j.kenya_eligibility||"unknown",cls=e==="eligible"?"good":e==="not_eligible"?"bad":"warn",label=e==="eligible"?"Kenya signal found":e==="not_eligible"?"Restriction detected":"Eligibility unclear";const cats=(j.categories||[]).filter(x=>x!=="other").join(" · ");return `<article class="job"><div><h3>${esc(j.title||"Untitled opportunity")}</h3><div class="company">${esc(j.company||"Employer not listed")} · ${esc(j.source||"Source not listed")}</div><div class="meta"><span class="pill ${cls}">${label}</span><span class="pill">${esc(j.remote_status==="remote"?"Remote": "On-site / unspecified")}</span>${cats?`<span class="pill">${esc(cats)}</span>`:""}</div><div class="detail">📍 ${esc(j.location||"Location not stated")} · Posted: ${dateLabel(j.posted_at)} · Deadline: ${dateLabel(j.deadline)}</div><div class="evidence">${esc(j.eligibility_evidence||"Check the original advert for Kenya eligibility, residency, work authorisation and timezone restrictions.")}</div></div><div><div class="score">${Number(j.score||0)}<span style="font-size:11px;color:var(--muted)"> / 100</span></div><a class="apply" href="${esc(j.url||"#")}" target="_blank" rel="noopener noreferrer">View original advert ↗</a></div></article>`;}
+function render(){const q=$("q").value.trim().toLowerCase(),cat=$("category").value,el=$("eligibility").value,rem=$("remoteFilter").value,sort=$("sort").value;let rows=all.filter(j=>{const blob=[j.title,j.company,j.location,j.description,j.source_category,(j.matched_skills||[]).join(" ")].join(" ").toLowerCase();return(!q||blob.includes(q))&&(!cat||(j.categories||[]).includes(cat))&&(!el||j.kenya_eligibility===el)&&(!rem||(j.remote_status||"onsite_or_unspecified")===rem)});rows.sort((a,b)=>sort==="newest"?new Date(b.posted_at||0)-new Date(a.posted_at||0):sort==="deadline"?new Date(a.deadline||"2999-12-31")-new Date(b.deadline||"2999-12-31"):Number(b.score||0)-Number(a.score||0));$("count").textContent=`Showing ${rows.length} of ${all.length} opportunities`;$("jobs").innerHTML=rows.length?rows.map(card).join(""):'<div class="empty">No matches. Try widening your filters.</div>';}
+["q","category","eligibility","remoteFilter","sort"].forEach(id=>$(id).addEventListener(id==="q"?"input":"change",render));
+async function init(){try{const r=await fetch(DATA_URL+"?v="+Date.now());if(!r.ok)throw new Error("Latest scan data is not published yet.");const data=await r.json();all=Array.isArray(data)?data:(data.opportunities||[]);$("total").textContent=all.length;$("eligible").textContent=all.filter(x=>x.kenya_eligibility==="eligible").length;$("remote").textContent=all.filter(x=>x.remote_status==="remote").length;$("unknown").textContent=all.filter(x=>x.kenya_eligibility==="unknown").length;$("updated").textContent="Latest scan · "+new Date().toLocaleDateString();render();}catch(err){$("updated").textContent="Waiting for first published scan";$("jobs").innerHTML='<div class="empty">'+esc(err.message)+'<br>Run the Opportunity radar scan workflow to populate this dashboard.</div>';$countFallback();}}
+function $countFallback(){$("count").textContent="No published scan data yet";}
+init();
+</script></body></html>
