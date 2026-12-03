@@ -1,8 +1,9 @@
 {
   "max_results": 20,
-  "keywords": ["teacher", "teaching", "education", "english", "literature", "NGO", "youth", "community", "data annotation", "AI trainer", "AI training", "research assistant", "school administrator", "school operations", "virtual assistant", "content moderator", "customer support"],
+  "keywords": ["teacher", "teaching", "education", "english", "literature", "NGO", "youth", "community", "data annotation", "AI trainer", "AI training", "research assistant", "school administrator", "school operations", "virtual assistant", "content moderator", "customer support", "learning", "curriculum", "programme assistant", "project assistant"],
   "sources": [
-    {"name": "Arbeitnow", "url": "https://www.arbeitnow.com/api/job-board-api", "type": "arbeitnow"},
-    {"name": "Remote OK", "url": "https://remoteok.com/api", "type": "remoteok"}
+    {"name":"AjiraPlex Kenya","url":"https://www.ajiraplex.com/partners/jobs/feed.json?country=KE&limit=50&page=1&title=Jobs%20in%20Kenya&theme=teal&partner=kenya-opportunity-radar","type":"ajiraplex"},
+    {"name":"Arbeitnow","url":"https://www.arbeitnow.com/api/job-board-api","type":"arbeitnow"},
+    {"name":"Remote OK","url":"https://remoteok.com/api","type":"remoteok"}
   ]
 }
