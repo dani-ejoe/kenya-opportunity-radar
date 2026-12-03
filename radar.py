@@ -16,22 +16,22 @@ EXCLUDED = [r"only.{0,30}(?:us|united states|uk|canada)",r"must be based in.{0,3
 HEADERS={"User-Agent":"KenyaOpportunityRadar/0.2 (+https://github.com/dani-ejoe/kenya-opportunity-radar)"}
 
 def _request_json(url):
-    response=requests.get(url,headers=HEADERS,timeout=25)
-    response.raise_for_status()
+ response=requests.get(url,headers=HEADERS,timeout=25)
+ response.raise_for_status()
     return response.json()
 
 def _date_value(value):
     if not value: return None
     try:
-        parsed=datetime.fromisoformat(str(value).replace("Z","+00:00"))
+ parsed=datetime.fromisoformat(str(value).replace("Z","+00:00"))
         if parsed.tzinfo is None: parsed=parsed.replace(tzinfo=timezone.utc)
         return parsed.astimezone(timezone.utc)
     except (TypeError,ValueError):
         return None
 
 def _normalise_ajiraplex(item, source):
-    title=str(item.get("title") or "").strip()
-    job_url=str(item.get("url") or item.get("canonicalUrl") or "").strip()
+ title=str(item.get("title") or "").strip()
+ job_url=str(item.get("url") or item.get("canonicalUrl") or "").strip()
     if not title or not job_url: return None
     return {
       "title":title,"company":item.get("company") or "Not listed","url":job_url,
