@@ -36,6 +36,7 @@ jobs:
           git add docs/data/opportunities.json docs/data/scan_report.json
           if ! git diff --cached --quiet; then
             git commit -m "Update radar results [skip ci]"
+            git pull --rebase origin main
             git push
           fi
       - uses: actions/upload-artifact@v4
