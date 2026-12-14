@@ -181,18 +181,21 @@ def run(config_path="config.json"):
             raw.extend(fetch(source))
         except (requests.RequestException, ValueError, KeyError, TypeError, ET.ParseError) as error:
             errors.append(f'{source.get("name", "Unknown source")}: {error}')
-    terms = [str(term).lower() for term in config.get("keywords", [])]
+    # Discovery is deliberately inclusive: do not filter by personal fit,
+    # category keywords, or Kenya eligibility. Let the user decide in the dashboard.
     selected = []
     for item in raw:
         job = enrich(item)
-        haystack = " ".join(str(job.get(key, "")) for key in ("title", "description", "location", "source_category")).lower()
-        if any(term in haystack for term in terms) or job["kenya_eligibility"] == "eligible":
-            if job["deadline_status"] != "possibly_closed":
-                selected.append(job)
+        if job["deadline_status"] != "possibly_closed":
+            selected.append(job)
     unique = {}
     for job in selected:
         unique.setdefault(_dedupe_key(job), job)
-    selected = sorted(unique.values(), key=lambda job: (job["score"], job.get("posted_at", "")), reverse=True)[:int(config.get("max_results", 20))]
+    selected = sorted(
+        unique.values(),
+        key=lambda job: (job.get("posted_at", ""), job["score"]),
+        reverse=True,
+    )
 
     Path("data").mkdir(exist_ok=True)
     Path("outputs").mkdir(exist_ok=True)
@@ -203,7 +206,7 @@ def run(config_path="config.json"):
     Path("outputs/opportunities.json").write_text(json.dumps(selected, indent=2, ensure_ascii=False), encoding="utf-8")
     Path("outputs/scan_report.json").write_text(json.dumps({
         "scanned_at": datetime.now(timezone.utc).isoformat(), "fetched_count": len(raw),
-        "selected_count": len(selected), "source_errors": errors,
+        "selected_count": len(selected), "open_listings_count": len(selected), "source_errors": errors,
     }, indent=2), encoding="utf-8")
     fields = ["score", "title", "company", "categories", "location", "remote_status", "kenya_eligibility", "eligibility_evidence", "deadline_status", "deadline", "employment_type", "experience_level", "posted_at", "source", "source_id", "source_category", "attribution", "url", "canonical_url", "matched_skills"]
     with open("outputs/opportunities.csv", "w", newline="", encoding="utf-8") as handle:
@@ -214,7 +217,7 @@ def run(config_path="config.json"):
             for key in ("categories", "matched_skills"):
                 row[key] = "; ".join(job.get(key, []))
             writer.writerow(row)
-    print(f"Fetched: {len(raw)} | Relevant/open: {len(selected)}")
+    print(f"Fetched: {len(raw)} | Open listings published: {len(selected)}")
     for error in errors:
         print("WARNING:", error)
     return selected
