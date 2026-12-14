@@ -66,3 +66,32 @@ def test_rss_source_fetch_uses_xml_parser(monkeypatch):
 
 def test_dedupe_keeps_distinct_query_job_ids():
     assert radar._dedupe_key({"url": "https://x.test/job?id=1"}) != radar._dedupe_key({"url": "https://x.test/job?id=2"})
+
+
+
+def test_selection_keeps_unknown_and_restricted_eligibility():
+    jobs = radar.select_open_jobs([
+        {"title": "Remote designer", "description": "Work anywhere", "url": "https://x.test/1"},
+        {"title": "US-only analyst", "description": "Must be based in the United States", "url": "https://x.test/2"},
+        {"title": "Kenya teacher", "location": "Nairobi, Kenya", "url": "https://x.test/3"},
+    ])
+    assert len(jobs) == 3
+    assert {job["kenya_eligibility"] for job in jobs} == {"unknown", "not_eligible", "eligible"}
+
+
+def test_selection_is_not_capped_at_twenty_or_keyword_filtered():
+    raw = [
+        {"title": f"Unusual role {i}", "description": "No matching keyword", "url": f"https://x.test/{i}"}
+        for i in range(35)
+    ]
+    assert len(radar.select_open_jobs(raw)) == 35
+
+
+def test_selection_excludes_expired_deadlines_but_keeps_missing_deadlines():
+    from datetime import datetime, timedelta, timezone
+    expired = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+    jobs = radar.select_open_jobs([
+        {"title": "Expired role", "deadline": expired, "url": "https://x.test/old"},
+        {"title": "No deadline role", "url": "https://x.test/no-date"},
+    ])
+    assert len(jobs) == 1 and jobs[0]["title"] == "No deadline role"
