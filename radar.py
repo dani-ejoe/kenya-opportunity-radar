@@ -173,6 +173,26 @@ def _dedupe_key(job):
     return str(job.get("canonical_url") or job.get("url") or "").strip()
 
 
+def select_open_jobs(raw):
+    """Return every deduplicated listing without an expired deadline.
+
+    Candidate fit, category, and Kenya eligibility never determine visibility.
+    """
+    jobs = []
+    for item in raw:
+        job = enrich(item)
+        if job["deadline_status"] != "possibly_closed":
+            jobs.append(job)
+    unique = {}
+    for job in jobs:
+        unique.setdefault(_dedupe_key(job), job)
+    return sorted(
+        unique.values(),
+        key=lambda job: (job.get("posted_at", ""), job["score"]),
+        reverse=True,
+    )
+
+
 def run(config_path="config.json"):
     config = json.loads(Path(config_path).read_text(encoding="utf-8"))
     raw, errors = [], []
@@ -181,21 +201,7 @@ def run(config_path="config.json"):
             raw.extend(fetch(source))
         except (requests.RequestException, ValueError, KeyError, TypeError, ET.ParseError) as error:
             errors.append(f'{source.get("name", "Unknown source")}: {error}')
-    # Discovery is deliberately inclusive: do not filter by personal fit,
-    # category keywords, or Kenya eligibility. Let the user decide in the dashboard.
-    selected = []
-    for item in raw:
-        job = enrich(item)
-        if job["deadline_status"] != "possibly_closed":
-            selected.append(job)
-    unique = {}
-    for job in selected:
-        unique.setdefault(_dedupe_key(job), job)
-    selected = sorted(
-        unique.values(),
-        key=lambda job: (job.get("posted_at", ""), job["score"]),
-        reverse=True,
-    )
+    selected = select_open_jobs(raw)
 
     Path("data").mkdir(exist_ok=True)
     Path("outputs").mkdir(exist_ok=True)
